@@ -21,14 +21,14 @@ def parse_message(raw: str) -> hl7.Message:
     Returns:
         HL7 Message object
     Raises:
-        HL7ParseError: If there is an error during parsing.
+        ValueError('MALFORMED_MESSAGE':...): If there is an error during parsing.
     """
     try:
         normalized = _normalize(raw)
         m = hl7.parse(normalized)
         return m
     except  hl7.ParseException as e:
-        raise ValueError(...) from e
+        raise ValueError(f"MALFORMED_MESSAGE: {e}") from e
 
 def get_value(message: hl7.Message, path: str) -> str | None:
     """Returns the specific value of a HL7 message given its path.

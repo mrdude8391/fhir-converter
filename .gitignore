@@ -2,3 +2,6 @@
 
 # Python bytecode cache, regenerated automatically
 __pycache__/
+
+# pytest run cache (last failures etc.)
+.pytest_cache/
