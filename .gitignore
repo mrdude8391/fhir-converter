@@ -1,1 +1,4 @@
 *.venv
+
+# Python bytecode cache, regenerated automatically
+__pycache__/

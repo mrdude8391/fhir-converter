@@ -5,10 +5,8 @@ import hl7
 
 def _normalize(raw: str) -> str:
     """Fix line endings so every segment is separated by \r. Remove white spaces before and after each segment.
-    
     Args: 
         raw: Raw text
-
     Returns:
         The normalized text
     """
@@ -18,22 +16,22 @@ def _normalize(raw: str) -> str:
     
 def parse_message(raw: str) -> hl7.Message:
     """Parse the normalized string to a HL7 message object
-    
     Args:
         raw: Raw normalized string
-        
     Returns:
         HL7 Message object
-        
     Raises:
         HL7ParseError: If there is an error during parsing.
     """
-    normalized = _normalize(raw)
-    m = hl7.parse(normalized)
-    return m
+    try:
+        normalized = _normalize(raw)
+        m = hl7.parse(normalized)
+        return m
+    except  hl7.ParseException as e:
+        raise ValueError(...) from e
 
 def get_value(message: hl7.Message, path: str) -> str | None:
-    """Returns the specific value of a HL7 message given it's path.
+    """Returns the specific value of a HL7 message given its path.
     
     Args:
         message: The HL7 message object.
@@ -45,13 +43,13 @@ def get_value(message: hl7.Message, path: str) -> str | None:
     
     """
     try:
-        segment = message[path]
-        if segment == '':
+        value = message[path]
+        if value == '':
             return None
-        return segment
+        return value
     except ValueError:
         # Malformed path
-        raise ValueError
+        raise
     except (KeyError, IndexError):
         return None
         
