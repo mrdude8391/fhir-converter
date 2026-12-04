@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fhir-converter"
+version = "0.1.0"
+description = "api to convert hl7 to fhir"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "hl7",
+    "fhir.resources",
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
