@@ -1,0 +1,17 @@
+"""FastAPI entry point. Run with: uvicorn app.main:app --reload"""
+from fastapi import FastAPI
+
+from app.api.router import v1_router
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="HL7 v2 to FHIR Converter",
+        version="0.1.0",
+        description="Converts HL7 v2 messages into FHIR R4 transaction Bundles.",
+    )
+    app.include_router(v1_router)
+    return app
+
+
+app = create_app()
