@@ -1,6 +1,7 @@
 """FastAPI entry point. Run with: uvicorn app.main:app --reload"""
 from fastapi import FastAPI
 
+from app.api.errors import register_error_handlers
 from app.api.router import v1_router
 
 
@@ -10,6 +11,7 @@ def create_app() -> FastAPI:
         version="0.1.0",
         description="Converts HL7 v2 messages into FHIR R4 transaction Bundles.",
     )
+    register_error_handlers(app)
     app.include_router(v1_router)
 
     @app.get("/", tags=["root"])
