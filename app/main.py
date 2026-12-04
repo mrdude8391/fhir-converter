@@ -3,9 +3,11 @@ from fastapi import FastAPI
 
 from app.api.errors import register_error_handlers
 from app.api.router import v1_router
+from app.logging_config import setup_logging
 
 
 def create_app() -> FastAPI:
+    setup_logging()
     app = FastAPI(
         title="HL7 v2 to FHIR Converter",
         version="0.1.0",

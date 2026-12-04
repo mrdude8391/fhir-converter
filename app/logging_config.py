@@ -1,0 +1,9 @@
+"""Logging setup, called once at startup. Modules log with logging.getLogger(__name__)."""
+import logging
+
+
+def setup_logging(level: str = "INFO") -> None:
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
