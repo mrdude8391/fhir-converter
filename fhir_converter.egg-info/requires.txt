@@ -1,7 +1,0 @@
-hl7
-fhir.resources
-fastapi
-uvicorn[standard]
-
-[dev]
-pytest
