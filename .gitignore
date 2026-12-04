@@ -5,3 +5,6 @@ __pycache__/
 
 # pytest run cache (last failures etc.)
 .pytest_cache/
+
+# setuptools metadata
+*.egg-info/
