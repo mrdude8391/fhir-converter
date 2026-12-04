@@ -11,6 +11,11 @@ def create_app() -> FastAPI:
         description="Converts HL7 v2 messages into FHIR R4 transaction Bundles.",
     )
     app.include_router(v1_router)
+
+    @app.get("/", tags=["root"])
+    def root() -> dict[str, str]:
+        return {"message": "API is running"}
+
     return app
 
 
