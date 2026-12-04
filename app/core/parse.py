@@ -2,6 +2,7 @@
 To parse raw text into a HL7 message object. Does not know about FHIR.
 '''
 import hl7
+from app.core.errors import ConversionError, ErrorCode
 
 def _normalize(raw: str) -> str:
     """Fix line endings so every segment is separated by \r. Remove white spaces before and after each segment.
@@ -21,14 +22,14 @@ def parse_message(raw: str) -> hl7.Message:
     Returns:
         HL7 Message object
     Raises:
-        ValueError('MALFORMED_MESSAGE':...): If there is an error during parsing.
+        ConversionError: If there is an error during parsing.
     """
     try:
         normalized = _normalize(raw)
         m = hl7.parse(normalized)
         return m
     except  hl7.ParseException as e:
-        raise ValueError(f"MALFORMED_MESSAGE: {e}") from e
+        raise ConversionError(ErrorCode.MALFORMED_MESSAGE, e) from e
 
 def get_value(message: hl7.Message, path: str) -> str | None:
     """Returns the specific value of a HL7 message given its path.
