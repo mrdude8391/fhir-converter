@@ -13,7 +13,19 @@ def _normalize(raw: str) -> str:
     """
     messages = raw.replace("\r\n", "\r").replace("\n", "\r").split("\r")
     messages = [m.strip() for m in messages]
+    messages = [m for m in messages if m]
     return "\r".join(messages) 
+
+def _check_header(normalized: str) -> None:
+    """Raise if the first segment isn't a complete MSH header."""
+    first = normalized.split("\r", 1)[0]
+    if not first.startswith("MSH"):
+        raise ConversionError(ErrorCode.MALFORMED_MESSAGE, "Message must start with an MSH segment")
+    if len(first) < 8:
+        raise ConversionError(
+            ErrorCode.MALFORMED_MESSAGE,
+            "MSH segment is truncated: expected field separator and 4 encoding characters",
+        )
     
 def parse_message(raw: str) -> hl7.Message:
     """Parse the normalized string to a HL7 message object
@@ -24,12 +36,12 @@ def parse_message(raw: str) -> hl7.Message:
     Raises:
         ConversionError: If there is an error during parsing.
     """
+    normalized = _normalize(raw)
+    _check_header(normalized)
     try:
-        normalized = _normalize(raw)
-        m = hl7.parse(normalized)
-        return m
-    except  hl7.ParseException as e:
-        raise ConversionError(ErrorCode.MALFORMED_MESSAGE, e) from e
+        return hl7.parse(normalized)
+    except  (hl7.ParseException, IndexError) as e:
+        raise ConversionError(ErrorCode.MALFORMED_MESSAGE, str(e)) from e
 
 def get_value(message: hl7.Message, path: str) -> str | None:
     """Returns the specific value of a HL7 message given its path.

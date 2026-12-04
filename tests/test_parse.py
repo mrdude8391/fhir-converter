@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+import hl7
 import pytest
 
+from app.core.errors import ConversionError, ErrorCode
 from app.core.parse import get_value, parse_message
 
 SAMPLES = Path(__file__).parent.parent / "samples"
@@ -45,18 +47,64 @@ def test_leading_and_trailing_whitespace_is_ignored(raw_adt):
 
 @pytest.mark.parametrize(
     "raw",
-    ["", "hello world", "PID|1||100234"],
-    ids=["empty", "not-hl7", "no-msh-segment"],
+    ["", "   \n  ", "hello world", "PID|1||100234", "MSH", "MSH|", "MSH|^"],
+    ids=[
+        "empty",
+        "whitespace-only",
+        "not-hl7",
+        "no-msh-segment",
+        "msh-name-only",
+        "msh-field-separator-only",
+        "msh-partial-encoding-chars",
+    ],
 )
 def test_malformed_input_raises_malformed_message(raw):
-    with pytest.raises(ValueError, match=r"^MALFORMED_MESSAGE: "):
+    with pytest.raises(ConversionError) as error:
+        parse_message(raw)
+    assert error.value.code == ErrorCode.MALFORMED_MESSAGE
+    assert isinstance(error.value.detail, str)  # the API handler JSON-serializes it
+
+
+def test_missing_msh_says_so_in_the_detail():
+    with pytest.raises(ConversionError, match="MSH segment"):
+        parse_message("PID|1||100234")
+
+
+@pytest.mark.parametrize("raw", ["MSH", "MSH|", "MSH|^~\\"])
+def test_truncated_msh_says_so_in_the_detail(raw):
+    with pytest.raises(ConversionError, match="truncated"):
         parse_message(raw)
 
 
-def test_malformed_error_keeps_the_original_cause():
-    with pytest.raises(ValueError) as error:
-        parse_message("hello world")
-    assert error.value.__cause__ is not None
+def test_minimal_complete_msh_header_parses():
+    message = parse_message("MSH|^~\\&")
+    assert str(message.segment("MSH")[0]) == "MSH"
+
+
+# These two fake a library failure, because the header check now stops every input we
+# know of before hl7.parse sees it. They cover the try/except as a safety net.
+
+
+def test_library_parse_error_becomes_malformed_message_and_keeps_its_cause(monkeypatch):
+    def fail(_):
+        raise hl7.ParseException("boom")
+
+    monkeypatch.setattr(hl7, "parse", fail)
+    with pytest.raises(ConversionError) as error:
+        parse_message("MSH|^~\\&|A")
+    assert error.value.code == ErrorCode.MALFORMED_MESSAGE
+    assert isinstance(error.value.__cause__, hl7.ParseException)
+
+
+def test_library_index_error_becomes_malformed_message_not_a_500(monkeypatch):
+    def fail(_):
+        raise IndexError("string index out of range")
+
+    monkeypatch.setattr(hl7, "parse", fail)
+    with pytest.raises(ConversionError) as error:
+        parse_message("MSH|^~\\&|A")
+    assert error.value.code == ErrorCode.MALFORMED_MESSAGE
+    assert isinstance(error.value.__cause__, IndexError)
 
 
 # --- get_value -------------------------------------------------------------------------
