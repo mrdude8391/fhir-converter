@@ -13,11 +13,13 @@ dependencies = [
     "fhir.resources",
     "fastapi",
     "uvicorn[standard]",
+    "pydantic-settings",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "httpx",
 ]
 
 [tool.setuptools.packages.find]
